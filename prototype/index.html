@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kids room screen</title>
+<meta name="claude:search" content="Clickable prototype of a classroom iPad screen for a kids ministry. One split screen: the kids in the room on the left, checking out on the right, and a top strip with the date, time, current service, notifications and a hold to speak button. Controls underneath pretend to be the check-in desk. Bold blue, white and yellow. Also called a room roster, pickup or walkie-talkie app mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13141b);--ink:light-dark(#15172a,#f4f4fa);--soft:light-dark(#595c70,#b3b5c8);--line:light-dark(#dfe0e8,#33354a);--blue:light-dark(#1f3fd6,#1b319f);--sun:light-dark(#ffd447,#4a3a00);--card:light-dark(#fff,#211b05);--live:#d92318}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,select{font:700 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;border-radius:10px;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-label="Classroom screen">
+<style>
+#app{height:clamp(600px,88vh,940px);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);position:relative}
+#strip{grid-column:1/-1;background:var(--blue);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 24px;align-items:center;padding:14px 20px}
+#app.live #strip{background:var(--live)}
+#time{font-weight:900;font-size:36px;line-height:1;white-space:nowrap}
+#svc{font-weight:700}
+#bell{width:100%;min-height:64px;text-align:left;padding:8px 14px;background:#ffffff26;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#bell.new{background:#ffd447;color:#15172a}
+#bell b{font-size:18px;font-weight:900;display:block}#bell small{font-size:14px}
+#cnt{font-size:14px;white-space:nowrap}
+#talk{display:grid;gap:8px;width:290px}
+#to{background:#ffffff26;color:#fff;border:0;padding:0 12px;width:100%}#to option{color:#15172a;background:#fff}
+#mic{background:#fff;color:#15172a;min-height:68px;padding:8px 14px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mic b{display:block;font-size:20px;font-weight:900;pointer-events:none}#mic small{font-size:14px;pointer-events:none}
+#log{position:absolute;z-index:2;left:20px;right:20px;top:112px;max-height:60%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 18px;box-shadow:0 12px 40px #0006}
+#log li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:14px}#log time{color:var(--soft);white-space:nowrap}
+@media(max-width:860px){#strip{grid-template-columns:auto minmax(0,1fr);padding:12px;gap:10px 12px}#talk{grid-column:1/-1;width:auto;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#to{min-height:68px}#log{top:190px}}
+@media(max-width:480px){#time{font-size:25px}#cnt{display:none}#bell b{font-size:16px}.when{font-size:14px}#mic b{font-size:18px}#mic{padding:6px}}
+</style>
+<header id="strip">
+ <div class="when"><div id="date"></div><div id="time"></div><div id="svc"></div></div>
+ <button id="bell" aria-expanded="false" aria-controls="log"><span aria-live="polite"><b id="msg"></b><small id="sub"></small></span><span id="cnt"></span></button>
+ <div id="talk"><select id="to" aria-label="Who to speak to"></select><button id="mic"><b id="mb">Hold to speak</b><small id="ms">Double tap to stay on</small></button></div>
+</header>
+<div id="log" hidden></div>
+<style>
+.pane{overflow:auto;padding:18px 20px 28px;overscroll-behavior:contain}
+#out{background:var(--sun)}
+.pane h2{font-size:26px;font-weight:900;line-height:1.1}.pane>p{color:var(--soft);font-size:15px;margin:2px 0 12px}#out>p{color:inherit}
+.pane h3{font-size:17px;margin:22px 0 4px;font-weight:900}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-height:64px}
+.row>div{flex:1}.row strong{display:block;font-size:18px;font-weight:700;line-height:1.2}.row small{font-size:14px;color:var(--soft);display:block}
+.row .warn{color:light-dark(#b31208,#ff9b90);font-weight:700}
+.go{background:var(--blue);color:#fff;padding:0 18px;flex:none}.go.sure{background:var(--live)}
+#roster .here{background:light-dark(#fff3c4,#3b2f05);margin-inline:-10px;padding-inline:10px;border-radius:10px;border-color:transparent}
+.call{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+.call strong{font-size:24px;font-weight:900;display:block;line-height:1.15}.call.lost{background:var(--live);color:#fff}
+.call .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.call .go{flex:1 1 100px;min-height:56px;font-size:18px;padding:0 8px}
+.call.lost .go{background:#fff;color:#15172a}.call .warn{color:light-dark(#b31208,#ff9b90);font-weight:700}
+#done .row{border-color:#0000002e}#done small{color:inherit}.undo{background:transparent;text-decoration:underline;padding:0 6px;flex:none}
+@media(max-width:560px){.pane{padding:14px 10px 24px}.pane h2{font-size:20px}.row strong{font-size:16px}.row{gap:6px}.go{padding:0 11px}.call{padding:11px}.call strong{font-size:20px}#roster .here{margin-inline:-6px;padding-inline:6px}}
+</style>
+<section id="in" class="pane"><h2><span id="n"></span> in the room</h2><p>Room 3, ages 4 and 5</p><ul id="roster"></ul></section>
+<section id="out" class="pane"><h2>Checking out</h2><p id="outp"></p><div id="calls"></div><h3 id="dh">Sent</h3><ul id="done"></ul></section>
+</main>
+
+<section id="demo">
+<style>
+#demo{padding:28px 20px 48px;max-width:1240px;margin:auto}#demo h2{font-size:26px;font-weight:900}#demo p{color:var(--soft);max-width:68ch;margin:4px 0 16px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.ctl select,.ctl button{width:100%;border:2px solid var(--ink);background:var(--bg);padding:0 12px;min-height:50px}.ctl button.main{background:var(--ink);color:var(--bg)}
+.ctl button:disabled{opacity:.45;cursor:default}
+</style>
+<h2>Pretend to be the check-in desk</h2>
+<p>These controls are only for trying it out and won't be on the classroom iPad. Kids, rooms and voices are made up, and no real audio is sent.</p>
+<div class="ctl">
+<label>Parent is here for<select id="who"></select></label>
+<button id="d1" class="main">Send out</button>
+<button id="d2">Last kid isn't here yet</button>
+<button id="d3">Desk speaks to the rooms</button>
+<button id="d4">Mute this room</button>
+<button id="d5">New kid checks in</button>
+<label>What's happening now<select id="when"></select></label>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const ses=[
+ ['s1','8:30 service',[2026,11,27,9,36]],['s2','10:30 service',[2026,11,27,11,42]],['s3','12:30 service',[2026,11,27,13,38]],
+ ['w','Wednesday Bible study',[2026,11,30,19,52]],['e','Kids movie night (event)',[2027,0,9,18,30]]];
+const names={s1:'Micah R,Lena P,Jonah W,Sadie K,Theo B,Ivy N,Caleb S,Rosie D',s2:'Ava T,Noah G,Eli M,Zoe H,Lucas F,Mia C,Owen B,Ruby J,Levi P,Nora S,Judah K,Ella W',s3:'Asher L,Hazel M,Silas T,Piper G,Ezra C,June F,Miles D',w:'Ava T,Theo B,Mia C,Levi P,Sadie K,Ezra C',e:'Noah G,Ivy N,Ruby J,Asher L,Lena P,Miles D,Zoe H,Caleb S,Nora S'};
+const extra=['Gia R','Isaac N','Wren A','Beau K','Tess O','Hugo V'];
+const rooms=['All rooms','Check-in desk','Nursery','Room 1','Room 2','Room 4'];
+let S;
+const now=()=>S.base+Date.now()-S.real;
+const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const ago=t=>{const s=Math.max(0,Math.floor((now()-t)/1000));return s<60?s+' sec':Math.floor(s/60)+' min'};
+const kid=i=>S.kids.find(k=>k.id==i);
+
+function load(id){
+ const s=ses.find(x=>x[0]==id),base=+new Date(...s[2]),day=new Date(base).toDateString();
+ const keep=S&&S.day==day?S.notes.filter(n=>n.t<=base):[];
+ S={sid:id,label:s[1],base,real:Date.now(),day,notes:keep,seen:true,ex:S?S.ex:0,
+  kids:names[id].split(',').map((n,i)=>({id:i,n:n+'.',age:4+i%2,st:'in',at:0}))};
+ if(id=='s2'){
+  S.kids[4].tag='Still here from 8:30';S.kids[2].warn='Call the desk before pickup';
+  Object.assign(S.kids[10],{st:'sent',at:base-24e4});Object.assign(S.kids[11],{st:'sent',at:base-15e4});Object.assign(S.kids[0],{st:'call',at:base-2e4});
+  S.notes=[{t:base-2e4,x:'Parent here for Ava T.'},{t:base-15e4,x:'Ella W. was sent'},{t:base-24e4,x:'Judah K. was sent'},...keep];S.seen=false;
+ }
+}
+function note(x,loud){S.notes.unshift({t:now(),x});if(loud){S.seen=false;chime()}else S.seen=true}
+
+let ac;
+function chime(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();[660,880].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)})}catch{}}
+
+let sure=null,speaking=0;
+const warn=k=>k.warn?`<small class="warn">${k.warn}</small>`:'';
+const go=(k,t)=>`<button class="go ${sure==k.id?'sure':''}" data-a="sent" data-i="${k.id}" aria-label="${sure==k.id?'Confirm':t} ${k.n}">${sure==k.id?'Desk said OK':t}</button>`;
+function draw(){
+ const inn=S.kids.filter(k=>k.st=='in'||k.st=='call').sort((a,b)=>a.n.localeCompare(b.n)),
+  calls=S.kids.filter(k=>k.st=='call'||k.st=='lost').sort((a,b)=>(b.st=='lost')-(a.st=='lost')||a.at-b.at),
+  sent=S.kids.filter(k=>k.st=='sent').sort((a,b)=>b.at-a.at);
+ $('n').textContent=inn.length;
+ $('roster').innerHTML=inn.map(k=>`<li class="row ${k.st=='call'?'here':''}"><div><strong>${k.n}</strong><small>${k.st=='call'?'Parent is here':k.tag||'Age '+k.age}</small>${warn(k)}</div>${k.st=='in'?go(k,'Sent'):''}</li>`).join('')||'<li class="row">Everyone has been picked up.</li>';
+ $('outp').textContent=calls.length?'Tap Sent when they leave the room':'No parents waiting right now';
+ $('calls').innerHTML=calls.map(k=>k.st=='lost'
+  ?`<div class="call lost"><strong>${k.n}</strong>Not at the desk yet. Sent <span data-ago="${k.at}"></span> ago<div class="btns"><button class="go" data-a="back" data-i="${k.id}">Still here</button><button class="go" data-a="way" data-i="${k.id}">On the way</button></div></div>`
+  :`<div class="call"><strong>${k.n}</strong>Parent waiting <span data-ago="${k.at}"></span>${warn(k)}<div class="btns">${go(k,'Sent')}</div></div>`).join('');
+ $('dh').textContent=`Sent (${sent.length})`;
+ $('done').innerHTML=sent.map(k=>`<li class="row"><div><strong>${k.n}</strong><small>${clock(k.at)}</small></div><button class="undo" data-a="undo" data-i="${k.id}" aria-label="Undo ${k.n}">Undo</button></li>`).join('')||'<li class="row">Nobody yet</li>';
+ const a=S.kids.filter(k=>k.st=='in'),w=$('who').value;
+ $('who').innerHTML=a.map(k=>`<option value="${k.id}">${k.n}</option>`).join('');if(a.some(k=>k.id==w))$('who').value=w;
+ $('d1').disabled=!a.length;$('d2').disabled=!sent.length;$('d5').disabled=S.ex>=extra.length;
+ $('log').innerHTML='<b>Today in this class</b><ul>'+(S.notes.map(n=>`<li><time>${clock(n.t)}</time><span>${n.x}</span></li>`).join('')||'<li>Nothing yet</li>')+'</ul>';
+ tick();
+}
+function tick(){
+ const d=new Date(now());
+ $('date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+ $('time').textContent=clock(d);$('svc').textContent=S.label;
+ const n=S.notes[0],sp=speaking>Date.now();
+ $('msg').textContent=sp?'Check-in desk is speaking':n?n.x:'No notifications yet';
+ $('sub').textContent=sp?'To all rooms':n?(now()-n.t<6e4?'Just now':ago(n.t)+' ago'):'Pickups will show here';
+ $('bell').classList.toggle('new',sp||!S.seen);$('cnt').textContent=S.notes.length+' today';
+ document.querySelectorAll('[data-ago]').forEach(e=>e.textContent=ago(+e.dataset.ago));
+ for(const k of S.kids)if(k.st=='lost'&&!k.esc&&now()-k.lost>3e4){k.esc=1;note(`No answer about ${k.n} All rooms alerted`,1);draw();return}
+ if(mode=='lock'){const s=Math.ceil((until-Date.now())/1000);if(s<=0)off('Mic turned off after 30 seconds');else $('ms').textContent=`Turns off in ${s} seconds`}
+}
+document.querySelector('#app').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const k=kid(b.dataset.i),a=b.dataset.a;
+ if(a=='sent'){
+  if(k.warn&&sure!=k.id){sure=k.id;setTimeout(()=>{if(sure==k.id){sure=null;draw()}},6000);return draw()}
+  sure=null;k.st='sent';k.at=now();note(k.n+' was sent')}
+ if(a=='undo'){k.st='in';note(k.n+' is back on the roster')}
+ if(a=='back'){k.st='call';k.at=now();note(`Told the desk ${k.n} is still here`)}
+ if(a=='way'){k.st='sent';note(`Told the desk ${k.n} is on the way`)}
+ draw();
+});
+$('bell').onclick=()=>{const l=$('log');l.hidden=!l.hidden;$('bell').setAttribute('aria-expanded',!l.hidden);S.seen=true;tick()};
+document.addEventListener('click',e=>{if(!e.target.closest('#log,#bell')){$('log').hidden=true;$('bell').setAttribute('aria-expanded',false)}});
+
+/* speak button: hold = on until release, double tap = stays on 30s, tap while on = off */
+let mode='off',until=0,down=0,last=0,skip=false,hint;
+const mic=$('mic');
+function show(b,s){$('mb').textContent=b;$('ms').textContent=s;$('app').classList.toggle('live',mode!='off');$('to').disabled=mode!='off';$('d4').disabled=mode=='off'}
+function off(why){mode='off';show('Hold to speak',why||'Double tap to stay on');clearTimeout(hint);if(why)hint=setTimeout(()=>mode=='off'&&show('Hold to speak','Double tap to stay on'),3500)}
+function press(){if(down)return;if(mode=='lock'){skip=true;down=1;return off('Mic is off')}
+ down=Date.now();mode='hold';show('Speaking to '+$('to').value,'Let go to stop')}
+function lift(){if(!down)return;const t=Date.now(),len=t-down;down=0;if(skip){skip=false;last=0;return}if(mode!='hold')return;
+ if(len<300){if(t-last<450){last=0;mode='lock';until=t+3e4;show('Mic is on, tap to mute','Turns off in 30 seconds');return}last=t;return off()}
+ last=0;off()}
+mic.addEventListener('pointerdown',e=>{if(e.button)return;try{mic.setPointerCapture(e.pointerId)}catch{}press()});
+mic.addEventListener('pointerup',lift);mic.addEventListener('pointercancel',()=>{down=0;skip=false;if(mode=='hold')off()});
+mic.addEventListener('contextmenu',e=>e.preventDefault());
+mic.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat)press()}});
+mic.addEventListener('keyup',e=>{if(e.key==' '||e.key=='Enter')lift()});
+mic.addEventListener('blur',()=>{if(mode=='hold'){down=0;off()}});
+
+$('d1').onclick=()=>{const k=kid($('who').value);if(!k)return;k.st='call';k.at=now();note('Parent here for '+k.n,1);draw();up()};
+$('d2').onclick=()=>{const k=S.kids.filter(k=>k.st=='sent').sort((a,b)=>b.at-a.at)[0];if(!k)return;k.st='lost';k.lost=now();k.esc=0;note(k.n+' has not reached the desk',1);draw();up()};
+$('d3').onclick=()=>{speaking=Date.now()+5000;chime();tick();up()};
+$('d4').onclick=()=>{off('Muted by check-in desk');up()};
+$('d5').onclick=()=>{const n=extra[S.ex++]+'.';S.kids.push({id:S.kids.length,n,age:4,st:'in',at:0,tag:'Just checked in'});note(n+' checked in',1);draw();up()};
+const up=()=>$('app').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('to').innerHTML=rooms.map(r=>`<option>${r}</option>`).join('');
+$('when').innerHTML=ses.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+$('when').onchange=e=>{sure=null;load(e.target.value);draw();up()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+const start=d=>{if(d?.S)S=d.S;else load('s2');$('when').value=S.sid;off();draw();setInterval(tick,500)};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
